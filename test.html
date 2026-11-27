@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Jyotish — Tester checklist</title>
+<link rel="icon" type="image/png" href="icon-180.png">
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2b1d14;--mut:#7a6a5c;--ac:#7a1f1f;--line:#ead9bd}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1410;--card:#271c16;--ink:#f5e9d8;--mut:#b5a28d;--ac:#e0a458;--line:#4a3a2c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Noto Sans Telugu",sans-serif;padding-bottom:40px}
+header{background:#7a1f1f;color:#fff7e6;padding:14px 16px}h1{margin:0;font-size:19px}main{max-width:640px;margin:0 auto;padding:12px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}h2{font-size:16px;margin:0 0 4px;color:var(--ac)}
+.mut{color:var(--mut);font-size:14px}textarea,input[type=text]{font:inherit;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:8px}
+.opts{display:flex;gap:8px;margin-top:8px}.opts label{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 4px;text-align:center;font-size:14px;cursor:pointer}
+.opts input{position:absolute;opacity:0}.opts label:has(input:checked){background:#7a1f1f;color:#fff7e6;border-color:#7a1f1f}.opts label:has(input:focus-visible){outline:2px solid var(--ac)}
+button,a.btn{display:block;width:100%;font:inherit;font-weight:600;text-align:center;text-decoration:none;padding:12px;border-radius:10px;border:0;background:#7a1f1f;color:#fff7e6;margin-top:10px;cursor:pointer}
+button.sec{background:transparent;color:var(--ac);border:1px solid var(--ac)}pre{white-space:pre-wrap;word-break:break-word;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:260px;overflow:auto}
+</style></head><body>
+<header><h1>🕉 Jyotish Sadhana — please test · పరీక్షించండి</h1></header>
+<main>
+<div class="card">Thank you for testing. Open the app, try each item, come back here and mark it. Your marks are saved on your phone. At the end, tap <b>Send feedback</b>.
+<a class="btn" href="./" target="_blank" rel="noopener">Open the app ↗</a>
+<div class="mut" style="margin-top:8px">Predictions and palm reading are experimental. Please do not type birth details or names into the comments.</div></div>
+<div id="items"></div>
+<div class="card"><h2>Overall</h2>
+<input type="text" id="who" placeholder="Your first name (optional)"><textarea id="phone" rows="1" placeholder="Phone model, e.g. Samsung M34"></textarea>
+<textarea id="best" rows="2" placeholder="What did you like?"></textarea><textarea id="worst" rows="2" placeholder="What was confusing, slow or wrong?"></textarea><textarea id="want" rows="2" placeholder="What is missing? What would a pandit need?"></textarea></div>
+<div class="card"><h2>Send</h2><div class="mut">This is exactly what will be shared. Nothing is sent until you tap a button and choose where.</div><pre id="preview"></pre>
+<button id="send">Send feedback (WhatsApp, email…)</button><button id="copy" class="sec">Copy text</button><button id="reset" class="sec">Clear my answers</button><div class="mut" id="msg"></div></div>
+</main>
+<script>
+const ITEMS=[
+['birth','Birth details and town search','Enter date and time, type your town, pick it from the list, tap Generate Kundali.'],
+['chart','Kundali','Rashi and Navamsa charts, planets, yogas, doshas. Do they match your existing jathakam?'],
+['varga','Divisional charts and Ashtakavarga','Kundali tab, lower down: change the chart (D2–D30) and South/North style.'],
+['dasha','Dasha periods','Dasha tab. Compare the current Mahadasha with your jathakam.'],
+['pred','Predictions and next 14 days','Predict tab: career, marriage, children, wealth. Open “Why?”.'],
+['transit','Transit timing','Transit tab: change 3, 5 and 10 years.'],
+['match','Kundali matching','Match tab: enter a partner’s details and check the 36-point score.'],
+['pan','Panchangam and festivals','Panchang tab: today and “Month + festivals”. Compare with your local panchangam.'],
+['palm','Palm reading','Palm tab: take a photo, tap Auto-detect, correct the answers, tap Read palm.'],
+['print','Save as PDF','Kundali tab: “Save full report as PDF / Print”.'],
+['share','Share buttons','Birth tab: “Share this app” and “Share my chart link”.'],
+['install','Install and offline','Chrome ⋮ → Add to Home screen. Then turn on airplane mode and open it again.'],
+['telugu','Telugu text and readability','Is the Telugu correct? Is the text large enough?']];
+const KEY='jyotish-test';let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const $=id=>document.getElementById(id);
+$('items').innerHTML=ITEMS.map(([k,t,d],i)=>`<div class="card"><h2>${i+1}. ${t}</h2><div class="mut">${d}</div><div class="opts">${[['ok','✓ Works'],['bad','✗ Problem'],['skip','Skipped']].map(([v,l])=>`<label><input type="radio" name="${k}" value="${v}">${l}</label>`).join('')}</div><textarea data-k="${k}" rows="1" placeholder="Comment (optional)"></textarea></div>`).join('');
+const FIELDS=['who','phone','best','worst','want'];
+function report(){const L={ok:'WORKS',bad:'PROBLEM',skip:'skipped'},c={ok:0,bad:0,skip:0};
+ const lines=ITEMS.map(([k,t],i)=>{const r=S['r_'+k],n=(S['c_'+k]||'').trim();if(r)c[r]++;return`${i+1}. ${t}: ${r?L[r]:'not marked'}${n?' — '+n:''}`});
+ const browser=(navigator.userAgent.match(/(SamsungBrowser|Edg|OPR|Firefox|Chrome|Version)\/[\d]+/)||['unknown'])[0],os=(navigator.userAgent.match(/Android [\d.]+|iPhone OS [\d_]+|Mac OS X|Windows/)||['unknown'])[0];
+ return['Jyotish Sadhana test feedback',`Date: ${new Date().toLocaleDateString('en-GB')}`,S.who?`Tester: ${S.who}`:null,`Phone: ${S.phone||'-'} (${os}, ${browser}, ${innerWidth}x${innerHeight})`,`Works ${c.ok}, problems ${c.bad}, skipped ${c.skip}`,'',...lines,'',`Liked: ${S.best||'-'}`,`Confusing/slow/wrong: ${S.worst||'-'}`,`Missing: ${S.want||'-'}`].filter(x=>x!==null).join('\n')}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}$('preview').textContent=report()}
+function restore(){document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=S['r_'+r.name]===r.value);document.querySelectorAll('textarea[data-k]').forEach(t=>t.value=S['c_'+t.dataset.k]||'');FIELDS.forEach(f=>$(f).value=S[f]||'');save()}
+document.addEventListener('input',e=>{const t=e.target;if(t.type==='radio')S['r_'+t.name]=t.value;else if(t.dataset.k)S['c_'+t.dataset.k]=t.value;else if(FIELDS.includes(t.id))S[t.id]=t.value;save()});
+async function copy(){try{await navigator.clipboard.writeText(report());$('msg').textContent='Copied. Paste it into WhatsApp.'}catch(e){$('msg').textContent='Could not copy. Press and hold the text above to copy it.'}}
+$('copy').onclick=copy;
+$('send').onclick=async()=>{if(!navigator.share)return copy();try{await navigator.share({title:'Jyotish feedback',text:report()})}catch(e){if(e.name!=='AbortError')copy()}};
+$('reset').onclick=()=>{if(confirm('Clear all your answers?')){S={};restore();$('msg').textContent='Cleared.'}};
+restore();
+</script></body></html>
