@@ -33,12 +33,30 @@ svg text{font-family:inherit}details summary{cursor:pointer;color:var(--ac);font
 #sugg div{padding:8px;border-bottom:1px solid var(--line);cursor:pointer}
 #photo{max-width:100%;border-radius:10px;margin-top:8px}
 @media print{nav,header button,.noprint{display:none!important}.hide.print{display:block!important}body{background:#fff;color:#000}}
+.hero{position:relative;text-align:center;border-radius:18px;padding:12px 14px 16px;margin:0 0 12px;color:#fdf0d0;background:radial-gradient(circle at 50% 32%,#a8402c 0,#7a1f1f 45%,#43100f 100%);border:2px solid #d9a441;box-shadow:inset 0 0 0 4px #43100f,inset 0 0 0 5px #d9a441}
+.hero .om{font-size:26px;line-height:1;color:#f2c766}.hero .invoke{margin:2px 0 10px;font-size:17px;font-weight:700;color:#ffe3a3}
+.frame{width:min(250px,62vw,29vh);min-width:170px;margin:0 auto;padding:7px;border-radius:999px 999px 14px 14px;background:linear-gradient(145deg,#fbe6a2,#b8842b 45%,#f6d57e 70%,#9a6a1d);box-shadow:0 0 34px rgba(255,205,100,.45)}
+.frame img{display:block;width:100%;height:auto;border-radius:999px 999px 9px 9px;border:2px solid #43100f}
+.hero h2{color:#ffe3a3;font-size:22px;margin:10px 0 0}.hero .shloka{font-size:14px;line-height:1.75;margin:10px auto 0;max-width:420px;color:#fdf0d0}
+.hero .by{font-size:13px;margin-top:8px;opacity:.9}.hero .art{font-size:11px;opacity:.65;margin-top:6px}
+.hero button{width:auto;padding:11px 28px;border-radius:999px;background:linear-gradient(#f6d57e,#d9a441);color:#43100f;margin-top:10px}
+@media print{.hero{display:none}}
 </style>
 </head>
 <body>
 <header><h1>🕉 Jyotish Sadhana <small>· జ్యోతిష్ సాధన</small></h1><small>Vedic Kundali · Panchangam · Palm — Lahiri ayanamsa, Vimshottari dasha</small><br><small>Built by Krishna Santosh Peri</small></header>
 <main>
 <section id="tab-birth">
+ <div class="hero">
+  <div class="om" aria-hidden="true">ॐ</div>
+  <div class="invoke" lang="te">శ్రీ పార్వతీ పరమేశ్వరాభ్యాం నమః</div>
+  <div class="frame"><img src="parvati-parameswara.jpg" width="386" height="549" alt="Parvati and Parameswara with Ganesha and Nandi, painting by Raja Ravi Varma"></div>
+  <h2 lang="te">జ్యోతిష్ సాధన</h2>
+  <div>Jyotish Sadhana · Vedic Astrology</div>
+  <button type="button" id="begin">ప్రారంభించండి · Begin</button>
+  <div class="shloka" lang="te">వాగర్థావివ సంపృక్తౌ వాగర్థప్రతిపత్తయే ।<br>జగతః పితరౌ వందే పార్వతీపరమేశ్వరౌ ॥</div>
+  <div class="art">Painting: Raja Ravi Varma (public domain), via Wikimedia Commons</div>
+ </div>
  <div class="card"><h2>Birth details · జనన వివరాలు</h2>
   <label>Name</label><input id="name" placeholder="Name">
   <div class="row"><div><label>Date of birth</label><input id="dob" type="date"></div><div><label>Time of birth (local)</label><input id="tob" type="time" value="06:00"></div></div>
@@ -111,6 +129,7 @@ function placeSearch(pid,sid,la,lo,tz){let st;$(pid).oninput=()=>{clearTimeout(s
 placeSearch('place','sugg','lat','lon','tz');placeSearch('place2','sugg2','lat2','lon2','tz2');
 // typing a new place invalidates old coordinates, so a chart is never silently computed for the wrong town
 ['place','place2'].forEach(id=>$(id).addEventListener('input',()=>{const s=id==='place'?'':'2';$('lat'+s).value='';$('lon'+s).value=''}));
+$('begin').onclick=()=>{$('name').closest('.card').scrollIntoView({behavior:'smooth'});$('name').focus({preventScroll:true})};
 // ---- generate
 function inp(){const[d,tm]=[$('dob').value,$('tob').value];if(!d||!tm||!$('lat').value||!$('lon').value)return null;const[y,m,dd]=d.split('-').map(Number),[h,mi]=tm.split(':').map(Number);
  return{y,m,d:dd,h,mi,lat:+$('lat').value,lon:+$('lon').value,tz:$('tz').value.trim(),name:$('name').value||'Native',place:$('place').value}}

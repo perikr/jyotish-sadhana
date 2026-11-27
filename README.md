@@ -5,3 +5,5 @@ Vedic kundali, panchangam, dasha, matching and transit app that runs entirely in
 Experimental test version. Predictions and palm readings are traditional interpretations, not verified facts, and are not medical, legal or financial advice.
 
 Third-party licences: see `THIRD_PARTY_LICENSES.txt`.
+
+Front painting: Shiva, Parvati and Ganesha by Raja Ravi Varma (public domain), via Wikimedia Commons.
