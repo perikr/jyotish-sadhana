@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7a1f1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Jyotish Sadhana — జ్యోతిష్</title>
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2b1d14;--mut:#7a6a5c;--ac:#7a1f1f;--gold:#c8962e;--line:#ead9bd;--good:#2e7d32;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1410;--card:#271c16;--ink:#f5e9d8;--mut:#b5a28d;--ac:#e0a458;--line:#4a3a2c;--gold:#e0a458}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Noto Sans Telugu",sans-serif;padding-bottom:70px}
+header{background:var(--ac);color:#fff7e6;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top))}
+header h1{margin:0;font-size:20px}header small{opacity:.85}
+main{max-width:860px;margin:0 auto;padding:12px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+h2{font-size:18px;margin:0 0 8px;color:var(--ac)}h3{font-size:15px;margin:12px 0 4px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 2px}
+input,select,button{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+button{background:var(--ac);color:#fff7e6;border:0;font-weight:600;margin-top:10px;cursor:pointer}button.sec{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+nav{overflow-x:auto;position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1 1 0;width:auto;min-width:0;overflow:hidden;margin:0;border-radius:0;background:transparent;color:var(--mut);font-size:10.5px;letter-spacing:-.3px;padding:10px 0}nav button.on{color:var(--ac);border-top:2px solid var(--ac)}
+.hide{display:none}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px}
+.k{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}.k b{color:var(--mut);font-weight:500}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--line);font-size:13px;margin:2px}
+.good{color:var(--good)}.bad{color:var(--bad)}.mut{color:var(--mut);font-size:13px}
+.note{border-left:3px solid var(--gold);padding:6px 10px;background:rgba(200,150,46,.1);border-radius:6px;font-size:13px;margin:8px 0}
+svg text{font-family:inherit}details summary{cursor:pointer;color:var(--ac);font-size:14px;margin-top:6px}
+#sugg div{padding:8px;border-bottom:1px solid var(--line);cursor:pointer}
+#photo{max-width:100%;border-radius:10px;margin-top:8px}
+@media print{nav,header button,.noprint{display:none!important}.hide.print{display:block!important}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header><h1>🕉 Jyotish Sadhana <small>· జ్యోతిష్ సాధన</small></h1><small>Vedic Kundali · Panchangam · Palm — Lahiri ayanamsa, Vimshottari dasha</small></header>
+<main>
+<section id="tab-birth">
+ <div class="card"><h2>Birth details · జనన వివరాలు</h2>
+  <label>Name</label><input id="name" placeholder="Name">
+  <div class="row"><div><label>Date of birth</label><input id="dob" type="date"></div><div><label>Time of birth (local)</label><input id="tob" type="time" value="06:00"></div></div>
+  <label>Place of birth (search any town)</label><input id="place" placeholder="e.g. Tirupati, Vijayawada, Hyderabad" autocomplete="off"><div id="sugg"></div>
+  <div class="row3"><div><label>Latitude</label><input id="lat" inputmode="decimal"></div><div><label>Longitude</label><input id="lon" inputmode="decimal"></div><div><label>Timezone</label><input id="tz" value="Asia/Kolkata"></div></div>
+  <div class="note">Accuracy depends on the exact birth minute. If time is uncertain, treat Lagna-based results (houses, career, marriage) as provisional.</div>
+  <button id="go">Generate Kundali · జాతకం చూడండి</button>
+  <button class="sec" id="saved">Load last saved</button>
+  <div class="row"><button class="sec" id="shareApp">Share this app</button><button class="sec" id="shareChart">Share my chart link</button></div>
+  <button class="sec" id="wipeMine">Delete my saved details from this device</button><div class="mut" id="shareMsg"></div>
+  <div class="note">🔒 <b>Your details stay on your device.</b> Charts are calculated inside your browser; there is no account and no database. Only the town name you type is sent to a free map-search service (Open-Meteo). <br>మీ వివరాలు మీ ఫోన్‌లోనే ఉంటాయి.</div>
+ </div>
+</section>
+
+<section id="tab-chart" class="hide print"><div id="chartOut"></div></section>
+<section id="tab-dasha" class="hide print"><div id="dashaOut"></div></section>
+<section id="tab-pred" class="hide print"><div id="predOut"></div></section>
+<section id="tab-pan" class="hide print">
+ <div class="card noprint"><h2>Panchangam · పంచాంగం</h2><div class="row"><div><label>Date</label><input id="pdate" type="date"></div><div><label>Sunrise method</label><select id="smode"><option value="limb">Upper limb + refraction (Drik / AstroSage)</option><option value="centre">Disc centre (Prokerala)</option></select></div></div><div class="row"><button id="pgo">Show day</button><button id="mgoM" class="sec">Month + festivals</button></div>
+ <div class="mut">Uses the place entered in Birth details (default Hyderabad).</div></div><div id="panOut"></div><div id="monOut"></div>
+</section>
+<section id="tab-transit" class="hide print"><div class="card noprint"><h2>Transit timing · గోచారం</h2><label>Look ahead</label><select id="tyrs"><option value="3">3 years</option><option value="5" selected>5 years</option><option value="10">10 years</option></select></div><div id="transitOut"></div></section>
+<section id="tab-match" class="hide print"><div class="card"><h2>Kundali matching · గుణ మేళనం</h2>
+ <div class="note">Enter the partner's details. Your birth details (Birth tab) are used for the first person.</div>
+ <label>I am the</label><select id="me"><option value="groom">Groom (boy)</option><option value="bride">Bride (girl)</option></select>
+ <label>Partner name</label><input id="name2" placeholder="Partner name">
+ <div class="row"><div><label>Date of birth</label><input id="dob2" type="date"></div><div><label>Time of birth</label><input id="tob2" type="time" value="06:00"></div></div>
+ <label>Place of birth</label><input id="place2" placeholder="Search town" autocomplete="off"><div id="sugg2"></div>
+ <div class="row3"><div><label>Latitude</label><input id="lat2" inputmode="decimal"></div><div><label>Longitude</label><input id="lon2" inputmode="decimal"></div><div><label>Timezone</label><input id="tz2" value="Asia/Kolkata"></div></div>
+ <button id="mgo">Match horoscopes · జాతకాలు కలపండి</button></div><div id="matchOut"></div></section>
+<section id="tab-palm" class="hide print">
+ <div class="card"><h2>Palm reading · హస్త సాముద్రికం</h2>
+  <div class="note">Photos stay on your device. Automatic line detection is planned (Phase 2). For now take a clear photo, compare with the lines you see, and answer the guided questions — the reading follows classical Samudrika rules.</div>
+  <label>Take / upload photo of palm (optional)</label><input id="pfile" type="file" accept="image/*" capture="environment"><img id="photo" class="hide" alt="palm">
+  <button id="palmAuto" class="sec">🔍 Auto-detect lines from photo</button><div id="palmStatus" class="mut"></div>
+  <label class="mut"><input type="checkbox" id="mirror" style="width:auto"> Mirror image (only used if hand detection fails: thumb must be on the left)</label>
+  <div id="palmViz"></div>
+  <div class="row"><div><label>Hand read</label><select id="hand"><option>Right</option><option>Left</option></select></div><div><label>Palm shape</label><select id="shape"><option value="earth">Square palm, short fingers</option><option value="air">Square palm, long fingers</option><option value="fire">Long palm, short fingers</option><option value="water">Long palm, long fingers</option></select></div></div>
+  <div class="row"><div><label>Life line (curve around thumb)</label><select id="life"><option value="deep">Deep, long, unbroken</option><option value="faint">Faint or short</option><option value="broken">Broken / chained</option><option value="island">Has islands</option></select></div>
+   <div><label>Head line</label><select id="head"><option value="straight">Straight, long</option><option value="curved">Sloping downward</option><option value="short">Short</option><option value="fork">Forked at end</option></select></div></div>
+  <div class="row"><div><label>Heart line</label><select id="heart"><option value="curved">Long & curved (ends under index/middle)</option><option value="straight">Straight, flat</option><option value="short">Short</option><option value="chain">Chained / broken</option></select></div>
+   <div><label>Fate line (middle, vertical)</label><select id="fate"><option value="clear">Clear from wrist up</option><option value="late">Starts mid-palm</option><option value="faint">Faint</option><option value="none">Absent</option></select></div></div>
+  <div class="row"><div><label>Marriage lines (small lines under little finger)</label><select id="marr"><option value="1">One clear</option><option value="2">Two</option><option value="3">Three or more</option><option value="0">None</option></select></div>
+   <div><label>Child lines (vertical on marriage line)</label><select id="kids"><option value="0">None visible</option><option value="1">1 clear</option><option value="2">2 clear</option><option value="3">3+ clear</option></select></div></div>
+  <div class="row"><div><label>Sun line (below ring finger)</label><select id="sun"><option value="y">Visible</option><option value="n">Not visible</option></select></div><div><label>Jupiter mount (below index)</label><select id="jup"><option value="full">Full / raised</option><option value="flat">Flat</option></select></div></div>
+  <button id="palmGo">Read palm · చేతి రేఖలు</button></div><div id="palmOut"></div>
+</section>
+</main>
+<nav>
+ <button data-t="birth" class="on">🧾<br>Birth</button><button data-t="chart">🔯<br>Kundali</button><button data-t="dasha">⏳<br>Dasha</button><button data-t="pred">🔮<br>Predict</button><button data-t="transit">🪐<br>Transit</button><button data-t="match">💞<br>Match</button><button data-t="pan">📅<br>Panchang</button><button data-t="palm">✋<br>Palm</button>
+</nav>
+<script src="lib/astronomy.browser.min.js"></script>
+<script src="lib/vedic.js"></script>
+<script src="lib/extras.js"></script>
+<script src="lib/advanced.js"></script>
+<script src="lib/calendar.js"></script>
+<script src="lib/palm.js"></script>
+<script>
+const $=id=>document.getElementById(id), V=Vedic; let K=null;
+const PN=V.PNAME, TE=V.PNAME_TE;
+const fmtD=ms=>new Date(ms).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function show(t){document.querySelectorAll('section').forEach(s=>s.classList.add('hide'));$('tab-'+t).classList.remove('hide');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ if(['chart','dasha','pred','transit','match'].includes(b.dataset.t)&&!K){alert('Enter birth details first');return} show(b.dataset.t)});
+// ---- place search (Open-Meteo geocoding, free, no key)
+function placeSearch(pid,sid,la,lo,tz){let st;$(pid).oninput=()=>{clearTimeout(st);const q=$(pid).value.trim();if(q.length<3){$(sid).innerHTML='';return}
+ st=setTimeout(async()=>{try{const r=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&name='+encodeURIComponent(q))).json();
+ $(sid).innerHTML=(r.results||[]).map((x,i)=>`<div data-i="${i}">${esc(x.name)}, ${esc(x.admin1||'')} ${esc(x.country||'')} <span class="mut">${x.latitude.toFixed(2)}, ${x.longitude.toFixed(2)}</span></div>`).join('');
+ $(sid).querySelectorAll('div').forEach(d=>d.onclick=()=>{const x=r.results[d.dataset.i];$(la).value=x.latitude.toFixed(4);$(lo).value=x.longitude.toFixed(4);$(tz).value=x.timezone;$(pid).value=x.name+', '+(x.admin1||x.country);$(sid).innerHTML=''})}catch(e){$(sid).innerHTML='<div class="mut">Offline — enter latitude, longitude and timezone manually.</div>'}},350)}}
+placeSearch('place','sugg','lat','lon','tz');placeSearch('place2','sugg2','lat2','lon2','tz2');
+// typing a new place invalidates old coordinates, so a chart is never silently computed for the wrong town
+['place','place2'].forEach(id=>$(id).addEventListener('input',()=>{const s=id==='place'?'':'2';$('lat'+s).value='';$('lon'+s).value=''}));
+// ---- generate
+function inp(){const[d,tm]=[$('dob').value,$('tob').value];if(!d||!tm||!$('lat').value||!$('lon').value)return null;const[y,m,dd]=d.split('-').map(Number),[h,mi]=tm.split(':').map(Number);
+ return{y,m,d:dd,h,mi,lat:+$('lat').value,lon:+$('lon').value,tz:$('tz').value.trim(),name:$('name').value||'Native',place:$('place').value}}
+$('go').onclick=()=>{const i=inp();if(!i){alert('Please fill date and time, then pick your town from the list under the Place box (or type latitude and longitude).');return}
+ if(!(Math.abs(i.lat)<=66&&Math.abs(i.lon)<=180)){alert('Latitude must be between -66 and 66, longitude between -180 and 180.');return}
+ try{new Intl.DateTimeFormat('en',{timeZone:i.tz})}catch(e){alert('Unknown timezone: '+i.tz);return}
+ K=V.kundali(i);if(!location.hash.startsWith('#k=')){try{localStorage.setItem('last',JSON.stringify(i))}catch(e){}}render();show('chart')};
+$('saved').onclick=()=>{const s=localStorage.getItem('last');if(!s)return alert('Nothing saved yet');const i=JSON.parse(s);$('name').value=i.name;$('dob').value=`${i.y}-${String(i.m).padStart(2,'0')}-${String(i.d).padStart(2,'0')}`;$('tob').value=`${String(i.h).padStart(2,'0')}:${String(i.mi).padStart(2,'0')}`;$('lat').value=i.lat;$('lon').value=i.lon;$('tz').value=i.tz;$('place').value=i.place||''};
+// ---- South Indian chart
+const POS={11:[0,0],0:[1,0],1:[2,0],2:[3,0],3:[3,1],4:[3,2],5:[3,3],6:[2,3],7:[1,3],8:[0,3],9:[0,2],10:[0,1]};
+function chartSvg(items,lagnaSign,title){const S=80,ab={Su:'Su',Mo:'Mo',Ma:'Ma',Me:'Me',Ju:'Ju',Ve:'Ve',Sa:'Sa',Ra:'Ra',Ke:'Ke'};
+ let g=`<svg viewBox="0 0 320 320" width="100%" style="max-width:380px;display:block;margin:auto"><rect x="1" y="1" width="318" height="318" fill="none" stroke="var(--gold)" stroke-width="2"/>`;
+ for(let s=0;s<12;s++){const[x,y]=POS[s];const X=x*S,Y=y*S;g+=`<rect x="${X}" y="${Y}" width="${S}" height="${S}" fill="none" stroke="var(--gold)"/><text x="${X+4}" y="${Y+12}" font-size="9" fill="var(--mut)">${V.RASHI[s].slice(0,4)}</text>`;
+  if(s===lagnaSign)g+=`<line x1="${X}" y1="${Y}" x2="${X+22}" y2="${Y}" stroke="var(--ac)" stroke-width="3"/><text x="${X+SS(0)}" y="${Y+12}" font-size="9" fill="var(--ac)" font-weight="700" text-anchor="end" dx="${S-4}">Asc</text>`;
+  const ps=(items[s]||[]);ps.forEach((p,i)=>{g+=`<text x="${X+6+(i%2)*36}" y="${Y+32+Math.floor(i/2)*16}" font-size="13" fill="var(--ink)">${p}</text>`})}
+ g+=`<text x="160" y="165" text-anchor="middle" font-size="14" fill="var(--ac)" font-weight="700">${title}</text></svg>`;return g}
+const SS=()=>0;
+function grid(map){const o={};for(const p of V.PLANETS){const q=K.planets[p];(o[map(q)]=o[map(q)]||[]).push(p+(q.retro&&p!=='Ra'&&p!=='Ke'?'ᴿ':''))}return o}
+function render(){const k=K,P=k.planets,li=k.input;
+ const rows=V.PLANETS.map(p=>{const q=P[p];return`<tr><td><b>${q.name}</b><br><span class="mut">${q.nameTe}</span></td><td>${q.signName}<br><span class="mut">${q.deg}</span></td><td>${q.nak} ${q.pada}<br><span class="mut">${q.nakTe}</span></td><td>${q.house}</td><td>${[q.retro&&p!=='Ra'&&p!=='Ke'?'Retro':'',q.dignity,q.combust?'Combust':''].filter(Boolean).join(', ')}</td></tr>`}).join('');
+ const nv={};V.PLANETS.forEach(p=>{(nv[P[p].navamsa]=nv[P[p].navamsa]||[]).push(p)});
+ $('chartOut').innerHTML=`<div class="card"><h2>${esc(li.name)} · జాతకం</h2>
+ <div class="k"><b>Lagna (Ascendant)</b><span>${k.lagna.signName} ${k.lagna.deg} · ${V.RASHI_TE[k.lagna.sign]}</span><b>Rashi (Moon sign)</b><span>${P.Mo.signName} · ${V.RASHI_TE[P.Mo.sign]}</span><b>Janma Nakshatra</b><span>${P.Mo.nak} pada ${P.Mo.pada} · ${P.Mo.nakTe}</span><b>Birth Tithi</b><span>${k.birthPanchang.paksha} ${k.birthPanchang.tithi}</span><b>Birth Yoga / Karana</b><span>${k.birthPanchang.yoga} / ${k.birthPanchang.karana}</span><b>Ayanamsa</b><span>Lahiri ${k.ayanamsa.toFixed(4)}°</span></div></div>
+ <div class="card"><h2>Rashi chart (D1) · South Indian</h2>${chartSvg(grid(q=>q.sign),k.lagna.sign,'Rashi')}</div>
+ <div class="card"><h2>Navamsa (D9)</h2>${chartSvg(Object.fromEntries(Object.entries(nv)),k.lagna.navamsa,'Navamsa')}</div>
+ <div class="card"><h2>Planets · గ్రహాలు</h2><table><tr><th>Graha</th><th>Sign</th><th>Nakshatra</th><th>House</th><th>State</th></tr>${rows}</table>
+ <div class="mut">Mean Rahu/Ketu · Whole-sign houses · Tropical→Sidereal via Lahiri</div></div>
+ <div class="card"><h2>Yogas & Doshas</h2>${k.yogas.map(y=>`<div class="${y.adverse?'bad':'good'}"><b>${y.name}</b> ${y.te||''}<div class="mut">${y.effect}</div></div>`).join('')||'<div class="mut">No major classical yogas detected by the current rule set.</div>'}
+ <h3>Mangal Dosha · కుజ దోషం</h3><div>${k.mangal.present?`<span class="bad">Present</span> — Mars in house ${k.mangal.houseFromLagna} from Lagna${k.mangal.fromMoon?' / from Moon too':''}.${k.mangal.mitigated?' Mitigated: Mars in own/exalted sign.':''} Match with partner's chart.`:'<span class="good">Not present</span>'}</div>
+ <h3>Sade Sati (now)</h3><div>${k.sadeSati.active?`<span class="bad">Active — ${k.sadeSati.phase}</span>`:'<span class="good">Not active</span>'} · Saturn in ${k.sadeSati.saturnSign}${k.sadeSati.ashtama?' · <span class="bad">Ashtama Shani</span>':''}</div></div>
+ <button class="noprint" onclick="print()">Save full report as PDF / Print</button>`;
+ // dasha
+ const now=Date.now();let dh=`<div class="card"><h2>Vimshottari Dasha · దశలు</h2>`;if(k.dashaNow)dh+=`<div class="note"><b>Now:</b> ${PN[k.dashaNow.md.lord]} Mahadasha → ${PN[k.dashaNow.ad.lord]} Antardasha (until ${fmtD(k.dashaNow.ad.end)})</div>`;
+ k.dasha.forEach(md=>{const cur=now>=md.start&&now<md.end;dh+=`<details ${cur?'open':''}><summary><b>${PN[md.lord]}</b> (${TE[md.lord]}) ${fmtD(md.start)} → ${fmtD(md.end)} · age ${Math.max(0,((md.start-k.utc)/V.YEAR_MS)).toFixed(1)}–${((md.end-k.utc)/V.YEAR_MS).toFixed(1)}</summary><table>${md.ads.map(a=>`<tr ${now>=a.start&&now<a.end?'style="font-weight:700;color:var(--ac)"':''}><td>${PN[md.lord]}–${PN[a.lord]}</td><td>${fmtD(a.start)} → ${fmtD(a.end)}</td></tr>`).join('')}</table></details>`});
+ $('dashaOut').innerHTML=dh+'</div>';
+ // predictions
+ const R=V.interpret(k);const sec=(t,te,r,extra)=>`<div class="card"><h2>${t} · ${te}</h2><div><span class="pill">${r.rating}</span> <span class="mut">score ${r.score}</span></div><p>${r.summary}</p>${extra||''}<details><summary>Why? (astrological reasoning)</summary><ul>${r.why.map(w=>`<li>${w}</li>`).join('')}</ul></details></div>`;
+ const win=(w)=>w.length?`<h3>Favourable periods</h3>${w.map(x=>`<div>${PN[x.md]}–${PN[x.ad]}: ${fmtD(x.start)} → ${fmtD(x.end)} <span class="mut">(age ${x.from.toFixed(1)}–${x.to.toFixed(1)})</span></div>`).join('')}`:'<div class="mut">No double-significator window found in the age range; single-significator periods and transits need review.</div>';
+ $('predOut').innerHTML=`<div class="note"><b>How to read this:</b> every statement is derived from chart rules shown under “Why?”. Classical astrology gives tendencies and timing windows, not certainties — please use judgement and consult a pandit for important decisions.</div>`+
+  sec('Career','వృత్తి',R.career,R.career.current?`<div class="mut">${R.career.current}</div>`:'')+
+  sec('Marriage','వివాహం',R.marriage,win(R.marriage.windows)+`<div class="mut">${R.marriage.note}</div>`)+
+  sec('Children','సంతానం',R.children,`<p><b>Indicative number:</b> ${R.children.countHint}</p>`+win(R.children.windows)+`<div class="mut">${R.children.note}</div>`)+
+  sec('Wealth','ధనం',R.wealth);
+ $('pdate').value=new Date().toISOString().slice(0,10);renderPan();renderTransit();renderExtras();
+}
+// ---- Panchang
+function renderPan(){const v=$('pdate').value||new Date().toISOString().slice(0,10);const[y,m,d]=v.split('-').map(Number);
+ const lat=+$('lat').value||17.385,lon=+$('lon').value||78.4867,tz=$('tz').value||'Asia/Kolkata';let p;try{p=V.panchang({y,m,d,lat,lon,tz,sunMode:$('smode').value})}catch(e){$('panOut').innerHTML='<div class="card bad">Could not compute the Panchangam: '+esc(e.message)+'</div>';return}
+ const r=(a)=>a.join(' – ');
+ $('panOut').innerHTML=`<div class="card"><h2>${p.vara} · ${p.varaTe}</h2><div class="mut">${p.samvatsara} samvatsara (Shaka ${p.shaka}) · ${p.adhika?'Adhika ':''}${p.masa} · ${p.masaTe} masa · ${p.paksha} · ${p.pakshaTe} paksha</div>
+ <div class="k" style="margin-top:8px"><b>Tithi</b><span>${p.tithi} · ${p.tithiTe} until ${p.tithiEndStr}</span><b>Nakshatra</b><span>${p.nakshatra} · ${p.nakshatraTe} until ${p.nakEndStr}</span><b>Yoga</b><span>${p.yoga} until ${p.yogaEndStr}</span><b>Karana</b><span>${p.karana} until ${p.karanaEndStr}</span><b>Moon sign</b><span>${p.moonSign} · ${p.moonSignTe}</span><b>Sun sign</b><span>${p.sunSign}</span></div>
+ <h3>Sun & Moon</h3><div class="k"><b>Sunrise</b><span>${p.sunrise}</span><b>Sunset</b><span>${p.sunset}</span><b>Moonrise</b><span>${p.moonrise}</span><b>Moonset</b><span>${p.moonset}</span></div>
+ <h3>Muhurta</h3><div class="k"><b class="good">Brahma Muhurta</b><span>${r(p.brahmaMuhurta)}</span><b class="good">Abhijit</b><span>${r(p.abhijit)}</span><b class="bad">Rahu Kalam</b><span>${r(p.rahuKalam)}</span><b class="bad">Yamagandam</b><span>${r(p.yamagandam)}</span><b class="bad">Gulika</b><span>${r(p.gulika)}</span></div>
+ <h3>Choghadiya (day)</h3><table>${p.choghadiyaDay.map(c=>`<tr><td>${c.from}–${c.to}</td><td class="${/^(Auspicious|Very)/.test(c.nature)?'good':c.nature==='Inauspicious'?'bad':''}">${c.name}</td><td class="mut">${c.nature}</td></tr>`).join('')}</table>
+ <details><summary>Night choghadiya</summary><table>${p.choghadiyaNight.map(c=>`<tr><td>${c.from}–${c.to}</td><td>${c.name}</td><td class="mut">${c.nature}</td></tr>`).join('')}</table></details>
+ <div class="mut" style="margin-top:8px">Tithi/Nakshatra shown are those prevailing at local sunrise (drik method). Adhika masa is not yet handled. Times in ${esc(tz)}.</div></div>`}
+$('pgo').onclick=()=>{$('monOut').innerHTML='';renderPan()};$('smode').onchange=renderPan;$('pdate').value=new Date().toISOString().slice(0,10);
+renderPan();
+
+// ---- Transit timing
+const sd=ms=>new Date(ms).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+const AREA_L={marriage:'Marriage · వివాహం',children:'Children · సంతానం',career:'Career · వృత్తి',gains:'Gains · లాభం'};
+function renderTransit(){if(!K)return;const yrs=+$('tyrs').value||5,r=V.transitReport(K,Date.now(),yrs);
+ let h=`<div class="card"><h2>Planets today (Gochara)</h2><table><tr><th>Graha</th><th>Sign</th><th>From Moon</th><th>From Lagna</th></tr>${r.now.map(x=>`<tr><td>${x.name}<br><span class="mut">${x.nameTe}</span></td><td>${x.sign} ${x.deg}°</td><td class="${x.favourable?'good':'bad'}">${x.houseFromMoon} ${x.favourable?'✓ favourable':'✗'}</td><td>${x.houseFromLagna}</td></tr>`).join('')}</table>
+ <div class="mut">Favourable houses from natal Moon per classical Gochara (Vedha not applied).</div></div>`;
+ h+=`<div class="card"><h2>Timing windows (Jupiter + Saturn double transit)</h2><div class="note">A window opens when both Jupiter and Saturn influence the relevant house (occupy or aspect it). Strength is raised when the running Mahadasha/Antardasha lord is a significator of that area. This is the classical "Guru–Shani" method and indicates <b>favourable periods</b>, not guaranteed events.</div>`;
+ for(const a in r.windows){h+=`<h3>${AREA_L[a]}</h3>`+(r.windows[a].length?r.windows[a].map(w=>`<div>${sd(w.start)} → ${sd(w.end)} <span class="pill">${w.strength}</span><div class="mut">Jupiter ${w.jup}, Saturn ${w.sat} · running ${PN[w.dasha.md]||'?'}–${PN[w.dasha.ad]||'?'}</div></div>`).join(''):'<div class="mut">No double-transit window in this period.</div>')}
+ h+='</div>';
+ h+=`<div class="card"><h2>Sign changes ahead</h2><table>${r.ingress.map(i=>`<tr><td>${PN[i.p]}</td><td>${i.from} → ${i.to}</td><td>${sd(i.at)}</td></tr>`).join('')}</table></div>`;
+ h+=`<div class="card"><h2>Sade Sati periods</h2>${r.sadeSati.map(s=>`<div>${sd(s.start)} → ${sd(s.end)}</div>`).join('')||'<div class="mut">None in range.</div>'}<div class="mut">Saturn in 12th, 1st and 2nd from natal Moon.</div></div>`;
+ $('transitOut').innerHTML=h}
+$('tyrs').onchange=renderTransit;
+// ---- Matching
+$('mgo').onclick=()=>{if(!K){alert('Enter your birth details first');return}
+ if(!$('dob2').value||!$('lat2').value||!$('lon2').value){alert('Fill partner date, place or lat/lon');return}
+ const[y,m,d]=$('dob2').value.split('-').map(Number),[h,mi]=($('tob2').value||'06:00').split(':').map(Number);
+ let K2;try{K2=V.kundali({y,m,d,h,mi,lat:+$('lat2').value,lon:+$('lon2').value,tz:$('tz2').value.trim(),name:$('name2').value||'Partner'})}catch(e){alert('Check timezone');return}
+ const groom=$('me').value==='groom'?K:K2,bride=$('me').value==='groom'?K2:K,r=V.match(groom,bride),cls=r.total>=25?'good':r.total>=18?'':'bad';
+ $('matchOut').innerHTML=`<div class="card"><h2>${esc(groom.input.name)} ♂ + ${esc(bride.input.name)} ♀</h2><div style="font-size:34px;font-weight:700" class="${cls}">${r.total}/36 <span style="font-size:16px">(${r.percent}%)</span></div><div><b>${r.verdict}</b></div>
+ <table><tr><th>Koota</th><th>Score</th><th>Meaning</th></tr>${r.kootas.map(k=>`<tr><td><b>${k.name}</b><br><span class="mut">${k.te}</span></td><td class="${k.dosha?'bad':''}">${k.got}/${k.max}</td><td class="mut">${k.note}</td></tr>`).join('')}</table></div>
+ <div class="card"><h2>Notes</h2><ul>${r.notes.map(n=>`<li>${n}</li>`).join('')}</ul><div class="mut">Moon: ♂ ${groom.planets.Mo.nak} (${groom.planets.Mo.signName}) · ♀ ${bride.planets.Mo.nak} (${bride.planets.Mo.signName}). Matching is one input only — Lagna, 7th house, dasha compatibility and a pandit's judgement matter equally.</div></div>`};
+
+function renderMonth(){const v=$('pdate').value||new Date().toISOString().slice(0,10),[y,m]=v.split('-').map(Number),loc={lat:+$('lat').value||17.385,lon:+$('lon').value||78.4867,tz:$('tz').value||'Asia/Kolkata',sunMode:$('smode').value};
+ let rows;try{rows=V.monthGrid(y,m,loc)}catch(e){$('monOut').innerHTML='<div class="card bad">'+esc(e.message)+'</div>';return}
+ const fy=V.festivalsForYear(y,loc).filter(f=>/Sankranti/.test(f.n)&&new Date(f.ms).toLocaleString('en-GB',{timeZone:loc.tz,month:'numeric'})==m);
+ $('monOut').innerHTML=`<div class="card"><h2>${new Date(Date.UTC(y,m-1,1)).toLocaleString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}</h2><table><tr><th>Date</th><th>Tithi (sunrise)</th><th>Nakshatra</th></tr>${rows.map(r=>`<tr style="${r.fest.length?'background:rgba(200,150,46,.18)':''}"><td><b>${r.d}</b> <span class="mut">${r.vara.slice(0,3)}</span></td><td>${r.paksha[0]} ${r.tithi}<br><span class="mut">${r.tithiTe}</span>${r.ekadashi?' <span class="pill">ఏకాదశి</span>':''}${r.pournami?' <span class="pill">🌕</span>':''}${r.amavasya?' <span class="pill">🌑</span>':''}${r.fest.map(f=>`<div class="good"><b>${f}</b></div>`).join('')}</td><td>${r.nak}<br><span class="mut">${r.nakTe}</span></td></tr>`).join('')}</table>
+ ${fy.map(f=>`<div class="mut">${f.te} · ${f.n}: ${new Date(f.ms).toLocaleString('en-GB',{timeZone:loc.tz,day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}</div>`).join('')}</div>`}
+$('mgoM').onclick=renderMonth;
+// ---- Palm
+$('pfile').onchange=e=>{const f=e.target.files[0];if(!f)return;$('photo').src=URL.createObjectURL(f);$('photo').classList.remove('hide')};
+$('palmGo').onclick=()=>{const v=id=>$(id).value,out=[];
+ const shape={earth:['Earth hand','practical, dependable, hard-working; suited to stable careers, farming, building, banking.'],air:['Air hand','intellectual, communicative; suited to teaching, writing, IT, advisory work.'],fire:['Fire hand','energetic, bold, leader-like; suited to enterprise, management, sports, politics.'],water:['Water hand','sensitive, intuitive, artistic; suited to arts, healing, counselling, spiritual work.']}[v('shape')];
+ out.push(['Hand type — '+shape[0],shape[1]]);
+ out.push(['Life line',{deep:'Strong vitality and stamina; resilience in life’s challenges.',faint:'Energy may fluctuate; benefits from routine, rest and yoga.',broken:'Major life changes (relocation, health or career turns) are indicated; breaks are not death signs.',island:'Periods of weakened health or worry; care in those years.'}[v('life')]]);
+ out.push(['Head line',{straight:'Logical, focused, practical thinker.',curved:'Imaginative, creative, intuitive thinker.',short:'Direct, action-oriented; prefers quick decisions.',fork:'“Writer’s fork”: can see both sides; good with communication and persuasion.'}[v('head')]]);
+ out.push(['Heart line',{curved:'Warm, expressive in relationships; idealistic in love.',straight:'Reserved, rational in relationships; values stability.',short:'Self-reliant; emotions kept private.',chain:'Emotional ups and downs in relationships; needs patience before commitment.'}[v('heart')]]);
+ out.push(['Career (fate line)'+(v('sun')==='y'?' + Sun line':''),{clear:'Steady career direction from early life.',late:'Career settles after the mid-20s/30s; self-made path.',faint:'Frequent changes of direction; skills-based or freelance paths suit you.',none:'Independent, self-directed path; not bound to one conventional career.'}[v('fate')]+(v('sun')==='y'?' Visible Sun line adds recognition and reputation.':'')]);
+ const mm={0:'Marriage may come late or the focus is on personal growth first.',1:'One significant relationship; stable marriage indicated.',2:'Two important relationships/attachments in life; mature before commitment.',3:'Many attachments; clear priorities help.'}[v('marr')];
+ out.push(['Marriage',mm]);
+ const kn=+v('kids');out.push(['Children',kn?`${kn>=3?'Three or more':kn} child${kn>1?'ren':''} indicated by child lines (palm indications are approximate).`:'No child lines visible; this alone is not conclusive.']);
+ out.push(['Jupiter mount',v('jup')==='full'?'Leadership, ambition and respect from others.':'Quiet, modest ambition; success through skill rather than status.']);
+ $('palmOut').innerHTML=`<div class="card"><h2>Your palm reading</h2>${out.map(o=>`<h3>${o[0]}</h3><div>${o[1]}</div>`).join('')}<div class="note">Palmistry is traditional/symbolic guidance, not a scientific prediction. Combine with the Kundali for best results.</div></div>`};
+
+
+// ---- North Indian chart
+function northSvg(items,lagnaSign,title){const C=[[160,72],[80,34],[34,80],[78,160],[34,240],[80,288],[160,248],[240,288],[286,240],[242,160],[286,80],[240,34]];
+ let g=`<svg viewBox="0 0 320 320" width="100%" style="max-width:380px;display:block;margin:auto"><g fill="none" stroke="var(--gold)" stroke-width="1.5"><rect x="1" y="1" width="318" height="318"/><path d="M1 1L319 319M319 1L1 319M160 1L319 160L160 319L1 160Z"/></g>`;
+ C.forEach(([x,y],i)=>{const sg=(lagnaSign+i)%12,ps=items[sg]||[];g+=`<text x="${x}" y="${y-14}" font-size="10" text-anchor="middle" fill="var(--mut)">${sg+1}${i===0?' · Lg':''}</text>`;
+  for(let r=0;r*3<ps.length;r++)g+=`<text x="${x}" y="${y+2+r*13}" font-size="12" text-anchor="middle" fill="var(--ink)">${ps.slice(r*3,r*3+3).join(' ')}</text>`});
+ return g+`</svg><div class="mut" style="text-align:center">${title} · numbers are signs (1 = Mesha)</div>`}
+function renderExtras(){if(!K)return;const k=K;
+ const draw=()=>{const key=$('vsel').value,v=V.varga(k,key),north=$('vstyle').value==='north';$('vout').innerHTML=(north?northSvg:chartSvg)(v.signs,v.lagna,key)+`<div class="mut">${v.name}: read for ${v.use}.</div>`};
+ const av=V.ashtakavarga(k),short=V.RASHI.map(r=>r.slice(0,3));
+ $('chartOut').insertAdjacentHTML('beforeend',`<div class="card"><h2>All divisional charts · వర్గ చక్రాలు</h2><div class="row"><select id="vsel">${Object.entries(V.VARGA).map(([x,v])=>`<option value="${x}">${x} ${v.name} — ${v.use}</option>`).join('')}</select><select id="vstyle"><option value="south">South Indian style</option><option value="north">North Indian style</option></select></div><div id="vout"></div><div class="mut">Divisional charts need an accurate birth time; a few minutes can change D10, D12 or D30.</div></div>
+ <div class="card"><h2>Ashtakavarga · అష్టకవర్గు</h2><div style="overflow-x:auto"><table><tr><th></th>${short.map(r=>`<th>${r}</th>`).join('')}</tr>${Object.entries(av.bav).map(([p,row])=>`<tr><td><b>${p}</b></td>${row.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}<tr><td><b>Total</b></td>${av.sav.map((x,i)=>`<td class="${x>=30?'good':x<=25?'bad':''}"><b>${x}</b>${i===k.lagna.sign?'*':''}</td>`).join('')}</tr></table></div><div class="mut">Sarvashtakavarga: 28 is average; 30+ supportive, 25 or less needs care. * = Lagna sign.</div></div>
+ <div class="card"><h2>Chara Karakas (Jaimini)</h2><table>${V.charaKarakas(k).map(c=>`<tr><td>${c.karaka}</td><td>${PN[c.planet]} · ${TE[c.planet]}</td></tr>`).join('')}</table></div>`);
+ $('vsel').onchange=draw;$('vstyle').onchange=draw;draw();
+ const cur=k.dashaNow;if(cur&&cur.ad){const now=Date.now();$('dashaOut').insertAdjacentHTML('afterbegin',`<div class="card"><h2>Pratyantar dasha (current)</h2><table>${V.pratyantar(cur.ad).map(p=>`<tr ${now>=p.start&&now<p.end?'style="font-weight:700;color:var(--ac)"':''}><td>${PN[cur.md.lord]}–${PN[cur.ad.lord]}–${PN[p.lord]}</td><td>${sd(p.start)} → ${sd(p.end)}</td></tr>`).join('')}</table></div>`)}
+ const base=new Date();base.setHours(12,0,0,0);const days=[...Array(14)].map((_,i)=>V.dayBala(k.planets.Mo.lon,base.getTime()+i*86400000));
+ $('predOut').insertAdjacentHTML('afterbegin',`<div class="card"><h2>Your next 14 days · తారాబలం / చంద్రబలం</h2><table><tr><th>Day</th><th>Star</th><th>Tara</th><th>Moon house</th><th></th></tr>${days.map(d=>`<tr><td>${new Date(d.ms).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'})}</td><td>${d.nak}</td><td class="${d.taraGood>0?'good':d.taraGood<0?'bad':''}">${d.taraTe}<br><span class="mut">${d.tara}</span></td><td class="${d.chandraGood>0?'good':d.chandraGood<0?'bad':''}">${d.house}</td><td>${d.verdict}</td></tr>`).join('')}</table><div class="mut">Based on the Moon's star and sign at noon each day, counted from your birth star and Moon sign.</div></div>`)}
+// ---- Sharing (data travels only inside the link itself, after "#", which browsers do not send to the server)
+const appUrl=()=>location.href.split('#')[0];
+async function shareUrl(url,title){try{if(navigator.share){await navigator.share({title,url});return}await navigator.clipboard.writeText(url);$('shareMsg').textContent='Link copied.'}catch(e){$('shareMsg').textContent='Copy this link: '+url}}
+const hosted=()=>location.protocol.startsWith('http')&&!/^(localhost|127\.|\[::1\])/.test(location.hostname);
+$('shareApp').onclick=()=>{if(!hosted()){$('shareMsg').textContent='This copy is running only on your computer, so a link would not work for others. Host the app first (see the guide), or send them the single HTML file.';return}shareUrl(appUrl(),'Jyotish Sadhana')};
+$('shareChart').onclick=()=>{const i=inp();if(!i){$('shareMsg').textContent='Fill your birth details first.';return}if(!hosted()){$('shareMsg').textContent='Chart links work once the app is hosted online.';return}
+ if(!confirm('This link contains your name, birth date, time and place. Anyone who gets it can see them. Continue?'))return;
+ const data=btoa(unescape(encodeURIComponent(JSON.stringify([i.name,i.y,i.m,i.d,i.h,i.mi,i.lat,i.lon,i.tz,i.place])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');shareUrl(appUrl()+'#k='+data,'My Kundali')};
+$('wipeMine').onclick=()=>{try{localStorage.removeItem('last')}catch(e){}$('shareMsg').textContent='Saved details deleted from this device.'};
+function fill(i){$('name').value=i.name;$('dob').value=`${i.y}-${String(i.m).padStart(2,'0')}-${String(i.d).padStart(2,'0')}`;$('tob').value=`${String(i.h).padStart(2,'0')}:${String(i.mi).padStart(2,'0')}`;$('lat').value=i.lat;$('lon').value=i.lon;$('tz').value=i.tz;$('place').value=i.place||''}
+function fromHash(){if(!location.hash.startsWith('#k='))return;try{const m=location.hash.match(/^#k=([\w-]+)$/);if(!m)throw 0;const a=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));const[name,y,mo,d,h,mi,lat,lon,tz,place]=a;
+ if(![y,mo,d,h,mi,lat,lon].every(Number.isFinite))throw 0;fill({name:String(name).slice(0,60),y,m:mo,d,h,mi,lat,lon,tz:String(tz),place:String(place||'').slice(0,80)});$('go').click()}catch(e){$('shareMsg').textContent='This shared link could not be read.'}}
+// ---- Palm auto-detect
+$('palmAuto').onclick=async()=>{const img=$('photo');if(img.classList.contains('hide')||!img.src){alert('Choose a palm photo first (palm facing camera, fingers up, good light).');return}
+ $('palmStatus').textContent='Working…';$('palmViz').innerHTML='';
+ try{const r=await Palm.analyseImage(img,{mirror:$('mirror').checked,onStatus:t=>$('palmStatus').textContent=t});
+  for(const k of ['life','head','heart','fate'])if(r.answers[k]!==undefined&&$(k))$(k).value=r.answers[k];
+  r.overlay.style.cssText='width:100%;max-width:400px;border-radius:10px;margin-top:8px';
+  $('palmViz').innerHTML='';$('palmViz').appendChild(r.overlay);
+  const leg={life:'Life',head:'Head',heart:'Heart',fate:'Fate'};
+  $('palmViz').insertAdjacentHTML('beforeend',`<div class="mut">Red = life, blue = head, pink = heart, green = fate. Hand finding: ${r.mode}. Image quality: ${r.overall}.</div><table>${r.notes.map(n=>`<tr><td>${leg[n.line]} line</td><td>${n.coverage}% traced</td><td class="${n.determined?'good':'bad'}">${n.determined?'filled in':'could not tell — you answer'}</td></tr>`).join('')}</table><div class="note">Automatic detection is experimental. The answers below were filled in for you — <b>check them against your palm and correct anything wrong</b>; lines marked “could not tell” were left for you. Marriage lines, child lines, sun line and mounts are always your answers.</div>`);
+  $('palmStatus').textContent=r.landmarks?'Hand found. Detection done.':'Hand model unavailable — used centre of the photo; results are less reliable.'}
+ catch(e){$('palmStatus').textContent='Could not analyse: '+(e.message||e)}};
+fromHash();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
